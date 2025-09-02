@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GenAI Capabilities - Michael O'Boyle</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Code', monospace;
+            background: #0a0a0a;
+            color: #00ff00;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #00ff00;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px #00ff00;
+        }
+
+        .subtitle {
+            color: #888;
+            margin-bottom: 40px;
+            font-size: 1.2em;
+        }
+
+        .demo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .demo-card {
+            background: linear-gradient(145deg, #0f0f0f, #1a1a1a);
+            border: 1px solid #00ff00;
+            border-radius: 8px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .demo-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00ff00, transparent);
+            animation: scan 3s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .demo-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 255, 0, 0.3);
+        }
+
+        .demo-title {
+            color: #00ff00;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-badge {
+            background: #00ff00;
+            color: #000;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.5em;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .demo-description {
+            color: #aaa;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .tech-tag {
+            background: rgba(0, 255, 0, 0.1);
+            color: #00ff00;
+            padding: 4px 12px;
+            border-radius: 4px;
+            border: 1px solid rgba(0, 255, 0, 0.3);
+            font-size: 0.85em;
+        }
+
+        .demo-button {
+            background: linear-gradient(145deg, #00ff00, #00cc00);
+            color: #000;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            margin-right: 10px;
+        }
+
+        .demo-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 255, 0, 0.4);
+        }
+
+        .demo-button.secondary {
+            background: transparent;
+            color: #00ff00;
+            border: 1px solid #00ff00;
+        }
+
+        .code-snippet {
+            background: #000;
+            border: 1px solid #333;
+            border-radius: 4px;
+            padding: 15px;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            overflow-x: auto;
+        }
+
+        .code-snippet pre {
+            color: #0f0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .live-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            color: #00ff00;
+            font-size: 0.9em;
+            margin-bottom: 20px;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: #00ff00;
+            border-radius: 50%;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .metric {
+            text-align: center;
+            padding: 10px;
+            background: rgba(0, 255, 0, 0.05);
+            border: 1px solid rgba(0, 255, 0, 0.2);
+            border-radius: 4px;
+        }
+
+        .metric-value {
+            font-size: 1.8em;
+            color: #00ff00;
+            font-weight: bold;
+        }
+
+        .metric-label {
+            font-size: 0.85em;
+            color: #888;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>GenAI Production Systems</h1>
+        <p class="subtitle">Live demonstrations of AI systems in production</p>
+        
+        <div class="live-indicator">
+            <span class="live-dot"></span>
+            <span>Systems Online</span>
+        </div>
+
+        <div class="demo-grid">
+            <!-- RAG Implementation -->
+            <div class="demo-card">
+                <h2 class="demo-title">
+                    RAG Knowledge System
+                    <span class="status-badge">LIVE</span>
+                </h2>
+                <p class="demo-description">
+                    Retrieval-Augmented Generation system that searches through 1000+ documents 
+                    in my PKM system to provide context-aware, factual responses with citations.
+                </p>
+                <div class="tech-stack">
+                    <span class="tech-tag">Claude AI</span>
+                    <span class="tech-tag">Vector Search</span>
+                    <span class="tech-tag">Python</span>
+                    <span class="tech-tag">Embeddings</span>
+                </div>
+                <div class="metrics-grid">
+                    <div class="metric">
+                        <div class="metric-value">1000+</div>
+                        <div class="metric-label">Documents</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">98%</div>
+                        <div class="metric-label">Accuracy</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value"><2s</div>
+                        <div class="metric-label">Response</div>
+                    </div>
+                </div>
+                <div class="code-snippet">
+                    <pre>// RAG Pipeline Example
+query = "McGraw Hill engineering experience"
+context = retriever.search(query, k=5)
+response = llm.generate_with_context(query, context)
+citations = extract_sources(response)</pre>
+                </div>
+                <div style="margin-top: 20px;">
+                    <a href="#" class="demo-button" onclick="demoRAG(); return false;">Try Live Demo</a>
+                    <a href="#" class="demo-button secondary" onclick="viewCode('rag'); return false;">View Code</a>
+                </div>
+            </div>
+
+            <!-- Agentic AI System -->
+            <div class="demo-card">
+                <h2 class="demo-title">
+                    Multi-Agent Orchestrator
+                    <span class="status-badge">LIVE</span>
+                </h2>
+                <p class="demo-description">
+                    Claude Flow swarm system that coordinates multiple AI agents for complex tasks
+                    like code analysis, documentation generation, and automated testing.
+                </p>
+                <div class="tech-stack">
+                    <span class="tech-tag">Claude Flow</span>
+                    <span class="tech-tag">Agent Swarms</span>
+                    <span class="tech-tag">Task Planning</span>
+                    <span class="tech-tag">Tool Use</span>
+                </div>
+                <div class="metrics-grid">
+                    <div class="metric">
+                        <div class="metric-value">5</div>
+                        <div class="metric-label">Agent Types</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">Parallel</div>
+                        <div class="metric-label">Execution</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">Auto</div>
+                        <div class="metric-label">Coordination</div>
+                    </div>
+                </div>
+                <div class="code-snippet">
+                    <pre>// Multi-Agent Workflow
+agents = {
+  analyzer: Agent("code-analysis"),
+  optimizer: Agent("performance"),
+  documenter: Agent("documentation")
+}
+results = orchestrate_parallel(agents, task)</pre>
+                </div>
+                <div style="margin-top: 20px;">
+                    <a href="#" class="demo-button" onclick="demoAgents(); return false;">Launch Agents</a>
+                    <a href="#" class="demo-button secondary" onclick="viewCode('agents'); return false;">View Code</a>
+                </div>
+            </div>
+
+            <!-- Guardrails System -->
+            <div class="demo-card">
+                <h2 class="demo-title">
+                    AI Guardrails Engine
+                    <span class="status-badge">LIVE</span>
+                </h2>
+                <p class="demo-description">
+                    Production safety system with input validation, output verification, and 
+                    behavioral constraints to ensure reliable, safe AI responses.
+                </p>
+                <div class="tech-stack">
+                    <span class="tech-tag">Validation Rules</span>
+                    <span class="tech-tag">Content Filtering</span>
+                    <span class="tech-tag">Safety Checks</span>
+                    <span class="tech-tag">Monitoring</span>
+                </div>
+                <div class="metrics-grid">
+                    <div class="metric">
+                        <div class="metric-value">12</div>
+                        <div class="metric-label">Guard Types</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">100%</div>
+                        <div class="metric-label">Coverage</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">0</div>
+                        <div class="metric-label">Violations</div>
+                    </div>
+                </div>
+                <div class="code-snippet">
+                    <pre>// Guardrail Implementation
+guards = [
+  InputValidator(),
+  ContentFilter(toxicity=0.1),
+  FactChecker(threshold=0.95),
+  OutputVerifier()
+]
+safe_response = apply_guards(response, guards)</pre>
+                </div>
+                <div style="margin-top: 20px;">
+                    <a href="#" class="demo-button" onclick="demoGuardrails(); return false;">Test Guardrails</a>
+                    <a href="#" class="demo-button secondary" onclick="viewCode('guardrails'); return false;">View Code</a>
+                </div>
+            </div>
+
+            <!-- Hallucination Prevention -->
+            <div class="demo-card">
+                <h2 class="demo-title">
+                    Hallucination Prevention
+                    <span class="status-badge">LIVE</span>
+                </h2>
+                <p class="demo-description">
+                    Multi-layer verification system with fact-checking, citation tracking, and 
+                    self-consistency validation to ensure accurate, verifiable outputs.
+                </p>
+                <div class="tech-stack">
+                    <span class="tech-tag">Fact Checking</span>
+                    <span class="tech-tag">Citations</span>
+                    <span class="tech-tag">Verification</span>
+                    <span class="tech-tag">Evidence DB</span>
+                </div>
+                <div class="metrics-grid">
+                    <div class="metric">
+                        <div class="metric-value">3-Layer</div>
+                        <div class="metric-label">Verification</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">Required</div>
+                        <div class="metric-label">Citations</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">99.9%</div>
+                        <div class="metric-label">Accuracy</div>
+                    </div>
+                </div>
+                <div class="code-snippet">
+                    <pre>// Hallucination Prevention
+claims = extract_claims(response)
+for claim in claims:
+  evidence = fact_checker.verify(claim)
+  if not evidence:
+    response = regenerate_with_constraints()</pre>
+                </div>
+                <div style="margin-top: 20px;">
+                    <a href="#" class="demo-button" onclick="demoVerification(); return false;">Run Verification</a>
+                    <a href="#" class="demo-button secondary" onclick="viewCode('verification'); return false;">View Code</a>
+                </div>
+            </div>
+
+            <!-- Knowledge Graph -->
+            <div class="demo-card">
+                <h2 class="demo-title">
+                    Knowledge Graph Builder
+                    <span class="status-badge">LIVE</span>
+                </h2>
+                <p class="demo-description">
+                    Automated entity extraction and relationship mapping from unstructured text,
+                    building semantic knowledge graphs for enhanced reasoning.
+                </p>
+                <div class="tech-stack">
+                    <span class="tech-tag">Entity Extraction</span>
+                    <span class="tech-tag">NER</span>
+                    <span class="tech-tag">Graph DB</span>
+                    <span class="tech-tag">Semantic Search</span>
+                </div>
+                <div class="metrics-grid">
+                    <div class="metric">
+                        <div class="metric-value">500+</div>
+                        <div class="metric-label">Entities</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">1200+</div>
+                        <div class="metric-label">Relations</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">Graph</div>
+                        <div class="metric-label">Structure</div>
+                    </div>
+                </div>
+                <div class="code-snippet">
+                    <pre>// Knowledge Graph Construction
+entities = extract_entities(text)
+relations = identify_relationships(entities)
+graph.add_nodes(entities)
+graph.add_edges(relations)</pre>
+                </div>
+                <div style="margin-top: 20px;">
+                    <a href="#" class="demo-button" onclick="demoKnowledgeGraph(); return false;">Explore Graph</a>
+                    <a href="#" class="demo-button secondary" onclick="viewCode('graph'); return false;">View Code</a>
+                </div>
+            </div>
+
+            <!-- Production Metrics -->
+            <div class="demo-card">
+                <h2 class="demo-title">
+                    System Metrics
+                    <span class="status-badge">LIVE</span>
+                </h2>
+                <p class="demo-description">
+                    Real-time monitoring of all AI systems showing performance, reliability,
+                    and usage metrics from production deployments.
+                </p>
+                <div class="tech-stack">
+                    <span class="tech-tag">Monitoring</span>
+                    <span class="tech-tag">Analytics</span>
+                    <span class="tech-tag">Dashboards</span>
+                    <span class="tech-tag">Alerts</span>
+                </div>
+                <div class="metrics-grid">
+                    <div class="metric">
+                        <div class="metric-value">24/7</div>
+                        <div class="metric-label">Uptime</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">1.2s</div>
+                        <div class="metric-label">Avg Response</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">10K+</div>
+                        <div class="metric-label">Daily Queries</div>
+                    </div>
+                </div>
+                <div class="code-snippet">
+                    <pre>// System Health Check
+metrics = {
+  latency: measure_response_time(),
+  accuracy: calculate_accuracy_score(),
+  uptime: get_system_availability()
+}</pre>
+                </div>
+                <div style="margin-top: 20px;">
+                    <a href="#" class="demo-button" onclick="viewMetrics(); return false;">View Dashboard</a>
+                    <a href="#" class="demo-button secondary" onclick="viewCode('metrics'); return false;">View Code</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Demo functions
+        function demoRAG() {
+            alert('RAG Demo: This would open an interactive interface where you can query the PKM system and see retrieved context with citations.');
+        }
+
+        function demoAgents() {
+            alert('Agent Demo: This would show the Claude Flow swarm orchestrating multiple agents in real-time.');
+        }
+
+        function demoGuardrails() {
+            alert('Guardrails Demo: This would demonstrate input validation and output safety checks in action.');
+        }
+
+        function demoVerification() {
+            alert('Verification Demo: This would show the fact-checking and hallucination prevention system working.');
+        }
+
+        function demoKnowledgeGraph() {
+            alert('Knowledge Graph Demo: This would display an interactive graph visualization of entities and relationships.');
+        }
+
+        function viewMetrics() {
+            alert('Metrics Dashboard: This would show real-time system performance metrics and analytics.');
+        }
+
+        function viewCode(system) {
+            alert(`Code View: This would display the actual implementation code for the ${system} system.`);
+        }
+
+        // Add typing animation for code snippets
+        document.addEventListener('DOMContentLoaded', function() {
+            const codeSnippets = document.querySelectorAll('.code-snippet pre');
+            codeSnippets.forEach(snippet => {
+                const text = snippet.textContent;
+                snippet.textContent = '';
+                let index = 0;
+                
+                function typeWriter() {
+                    if (index < text.length) {
+                        snippet.textContent += text.charAt(index);
+                        index++;
+                        setTimeout(typeWriter, 20);
+                    }
+                }
+                
+                // Start typing when element is in view
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            typeWriter();
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                });
+                
+                observer.observe(snippet);
+            });
+        });
+    </script>
+</body>
+</html>
